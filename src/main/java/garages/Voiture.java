@@ -28,9 +28,12 @@ public class Voiture {
 	 * @param g le garage où la voiture va stationner
 	 * @throws IllegalStateException Si déjà dans un garage
 	 */
+
+
+
 	public void entreAuGarage(Garage g) throws IllegalStateException {
 		// Et si la voiture est déjà dans un garage ?
-
+		if (this.estDansUnGarage())  throw new IllegalStateException("La voiture est déjà dans un garage");
 		Stationnement s = new Stationnement(this, g);
 		myStationnements.add(s);
 	}
@@ -42,10 +45,12 @@ public class Voiture {
 	 * @throws IllegalStateException si la voiture n'est pas dans un garage
 	 */
 	public void sortDuGarage() throws IllegalStateException {
-		throw new UnsupportedOperationException("Pas encore implémenté");
 		// TODO: Implémenter cette méthode
+		if (!estDansUnGarage()) throw new IllegalStateException("La voiture n'est pas dans un garage");
 		// Trouver le dernier stationnement de la voiture
+		Stationnement dernier = myStationnements.get(myStationnements.size() - 1);
 		// Terminer ce stationnement
+		dernier.terminer();
 	}
 
 	/**
@@ -54,9 +59,16 @@ public class Voiture {
 	 * @return l'ensemble des garages visités par cette voiture
 	 */
 	public Set<Garage> garagesVisites() {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
-	}
+    // 1. On crée un ensemble vide
+    Set<Garage> resultat = new HashSet<>();
+    // 2. Pour chaque stationnement de ma liste...
+    for (Stationnement s : myStationnements) {
+        // ...j'ajoute son garage (les doublons sont ignorés automatiquement)
+        resultat.add(s.getGarageVisite());
+    }
+    // 3. Je renvoie l'ensemble
+    return resultat;
+}
 
 	/**
 	 * Détermine si la voiture est actuellement dans un garage
@@ -64,9 +76,11 @@ public class Voiture {
 	 * @return vrai si la voiture est dans un garage, faux sinon
 	 */
 	public boolean estDansUnGarage() {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// Vrai si il y a des stationnements et le dernier stationnement est en cours
+		if (myStationnements.isEmpty()){
+			return false;
+		}
+		Stationnement dernier = myStationnements.get(myStationnements.size()-1);
+		return dernier.estEnCours();
 	}
 
 	/**
@@ -88,10 +102,18 @@ public class Voiture {
 	 */
 
 	public void imprimeStationnements(PrintStream out) {
-		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
-		// Utiliser les méthodes toString() de Garage et Stationnement
-
-	}
+    // Boucle 1 : pour chaque garage visité (sans doublon)
+    for (Garage g : garagesVisites()) {
+        // On affiche le garage, suivi de ":"
+        out.println(g + ":");
+        // Boucle 2 : on parcourt TOUS les stationnements de la voiture...
+        for (Stationnement s : myStationnements) {
+            // ...et on garde seulement ceux qui concernent le garage g
+            if (s.getGarageVisite().equals(g)) {
+                out.println("\t\t" + s);
+            }
+        }
+    }
+}
 
 }

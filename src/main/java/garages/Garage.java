@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 @ToString // Génère la méthode toString()
 @RequiredArgsConstructor // Génère un constructeur avec tous les champs "final" ou annotés avec @NonNull
 public class Garage {
-
+	
 	/**
 	 * Le nom du garage.
 	 * Ce champ ne peut pas être null.
